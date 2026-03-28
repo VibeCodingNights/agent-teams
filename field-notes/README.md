@@ -1,97 +1,97 @@
-# field notes
+# Field Notes
 
-real projects. real costs. real lessons.
+Real projects. Real costs. Real lessons.
 
-these aren't tutorials. they're dispatches from people who ran agent teams on actual work and reported what happened — including the parts that didn't work.
-
----
-
-## the $20,000 compiler
-
-nicholas carlini, anthropic researcher. 16 parallel agents. 2 weeks. ~2,000 claude code sessions. 2 billion input tokens.
-
-**what they built:** a 100,000-line rust-based C compiler. from scratch, no internet access, no dependencies beyond the rust standard library. it compiles linux 6.9 on x86, ARM, and RISC-V. also compiles postgres, redis, ffmpeg, sqlite, and doom.
-
-**the orchestration:** bare-bones. each agent in a docker container with the repo mounted. agents take a "lock" on a task by writing a text file. git synchronization prevents double-claiming. when done, pull from upstream, merge, push, remove the lock. merge conflicts are frequent — claude handles them.
-
-**the breakthrough:** when agents hit the linux kernel, parallelism broke. one monolithic task = every agent fixing the same bug = overwriting each other. the fix was using GCC as an oracle to randomly compile most files, leaving only a subset for claude's compiler. if the kernel broke, narrow the subset. this turned one impossible task into many parallel tasks.
-
-**the specialization:** not all 16 agents did the same thing. some fixed compiler bugs. one coalesced duplicate code. one improved compiler performance. one improved output code efficiency. one critiqued the rust architecture. one maintained documentation.
-
-**the limits:** the compiled output is less efficient than GCC with all optimizations *off*. the rust code quality is reasonable but not expert-level. new features frequently broke existing functionality. claude couldn't implement 16-bit x86 code generation despite extended effort. the compiler works — it's not a drop-in replacement.
-
-**the lesson:** "most of my effort went into designing the environment around claude — the tests, the environment, the feedback — so that it could orient itself without me." the harness matters more than the prompt.
-
-*source: anthropic.com/engineering/building-c-compiler*
+These aren't tutorials. They're dispatches from people who ran agent teams on actual work and reported what happened — including the parts that didn't work.
 
 ---
 
-## the $7.80 content week
+## The $20,000 Compiler
 
-turing college team. single prompt. 15 minutes.
+Nicholas Carlini, Anthropic researcher. 16 parallel agents. 2 weeks. ~2,000 Claude Code sessions. 2 billion input tokens.
 
-**what they built:** a full week of platform-specific social media content. three days of linkedin posts, X threads, instagram captions, video storyboards with timestamps, and a sourced document with verified statistics.
+**What they built:** A 100,000-line Rust-based C compiler. From scratch, no internet access, no dependencies beyond the Rust standard library. It compiles Linux 6.9 on x86, ARM, and RISC-V. Also compiles Postgres, Redis, FFmpeg, SQLite, and Doom.
 
-**the orchestration:** one prompt specifying roles — researcher, strategist, copywriter, reviewer. claude spawned the agents and coordinated automatically. each agent visible in its own tmux pane.
+**The orchestration:** Bare-bones. Each agent in a Docker container with the repo mounted. Agents take a "lock" on a task by writing a text file. Git synchronization prevents double-claiming. When done, pull from upstream, merge, push, remove the lock. Merge conflicts are frequent — Claude handles them.
 
-**why it worked:** the task had natural seams. each platform is a separate domain. research is independent from writing. review is independent from creation. no shared files. clean decomposition.
+**The breakthrough:** When agents hit the Linux kernel, parallelism broke. One monolithic task = every agent fixing the same bug = overwriting each other. The fix was using GCC as an oracle to randomly compile most files, leaving only a subset for Claude's compiler. If the kernel broke, narrow the subset. This turned one impossible task into many parallel tasks.
 
-**the lesson:** agent teams aren't just for code. any task with distinct components and independent domains benefits from parallel specialization. the $7.80 cost was roughly half what a single-session attempt would have taken, and the quality was higher because each agent went deep on its domain.
+**The specialization:** Not all 16 agents did the same thing. Some fixed compiler bugs. One coalesced duplicate code. One improved compiler performance. One improved output code efficiency. One critiqued the Rust architecture. One maintained documentation.
 
-*source: turingcollege.com/blog/claude-agent-teams-explained*
+**The limits:** The compiled output is less efficient than GCC with all optimizations *off*. The Rust code quality is reasonable but not expert-level. New features frequently broke existing functionality. Claude couldn't implement 16-bit x86 code generation despite extended effort. The compiler works — it's not a drop-in replacement.
 
----
+**The lesson:** "Most of my effort went into designing the environment around Claude — the tests, the environment, the feedback — so that it could orient itself without me." The harness matters more than the prompt.
 
-## the $100/hour gas town session
-
-tim seabrook, dolthub. one hour. one task.
-
-**what happened:** gave gas town (steve yegge's multi-agent orchestrator) a complex feature request against the dolt database. the "mayor" agent spawned multiple workers. tasks got assigned, tests got run, PRs got made and merged.
-
-**the cost:** ~$100 in claude tokens. roughly 10× the cost of a normal claude code session per unit time.
-
-**the friction:** "your job is to keep your tamagotchi alive." agents get stuck. they go idle. the mayor loses track of workers. you're constantly checking in, redirecting, nudging. it's management, not prompting.
-
-**the throughput:** one practitioner went from 5 PRs in 3 hours to 36 PRs in 4 hours once they learned the rhythm. the bottleneck shifts from typing to thinking — you run out of things to ask it to do.
-
-**yegge's evolution chart:** stage 1 is zero AI. stage 5 is CLI, single agent, YOLO. stage 6 is multi-agent. stage 8 is building your own orchestrator. gas town is for stages 7-8. agent teams is your on-ramp to stage 6.
-
-**the lesson:** "gas town completely empties your queue of things you want to do. your creativity and ability to track work in parallel will be challenged." the limit isn't the agents. it's your ability to decompose work fast enough to keep them fed.
-
-*sources: dolthub.com/blog/2026-01-15-a-day-in-gas-town, steve-yegge.medium.com*
+*Source: anthropic.com/engineering/building-c-compiler*
 
 ---
 
-## the blog QA swarm
+## The $7.80 Content Week
 
-alex op, developer. one prompt.
+Turing College team. Single prompt. 15 minutes.
 
-**what happened:** asked claude to QA his blog running at localhost. the lead verified the site was live (curl returned 200), created a team called blog-qa, broke the work into 5 tasks, and spawned 5 agents — all using sonnet to keep costs down.
+**What they built:** A full week of platform-specific social media content. Three days of LinkedIn posts, X threads, Instagram captions, video storyboards with timestamps, and a sourced document with verified statistics.
 
-**the pattern:** when the API teammate finished type definitions, it messaged the UI teammate directly. no round-trip through the lead. the test teammate asked the API teammate to spin up a dev server. they self-coordinated.
+**The orchestration:** One prompt specifying roles — researcher, strategist, copywriter, reviewer. Claude spawned the agents and coordinated automatically. Each agent visible in its own tmux pane.
 
-**the cost move:** lead on opus for strategic coordination. teammates on sonnet for focused implementation. this balances cost with capability — the lead needs strong reasoning for decomposition, teammates doing scoped work perform well on sonnet at a fraction of the cost.
+**Why it worked:** The task had natural seams. Each platform is a separate domain. Research is independent from writing. Review is independent from creation. No shared files. Clean decomposition.
 
-**the lesson:** you can mix models within a team. not every agent needs to be the most expensive model. match capability to scope.
+**The lesson:** Agent teams aren't just for code. Any task with distinct components and independent domains benefits from parallel specialization. The $7.80 cost was roughly half what a single-session attempt would have taken, and the quality was higher because each agent went deep on its domain.
 
-*source: alexop.dev/posts/from-tasks-to-swarms-agent-teams-in-claude-code*
-
----
-
-## the common failures
-
-across every practitioner report, the same failure modes repeat:
-
-**"the lead won't delegate."** it starts implementing instead of coordinating. fix: use delegate mode (Shift+Tab) or explicitly tell it to coordinate only.
-
-**"teammates lost context."** they don't inherit the lead's conversation. fix: pack context into task descriptions, or tell the lead to embed code pointers into every task it assigns.
-
-**"everything touched the same file."** two agents editing auth.ts simultaneously. fix: explicit file ownership in CLAUDE.md and spawn prompts.
-
-**"I couldn't tell what was happening."** agent output scrolling in one terminal. fix: tmux. see everyone's work simultaneously. or at minimum, Shift+Down to cycle and Ctrl+T for the task list.
-
-**"tokens burned, nothing shipped."** went straight to execution without a plan. fix: plan mode first. every time. the plan costs almost nothing relative to the team.
+*Source: turingcollege.com/blog/claude-agent-teams-explained*
 
 ---
 
-*← [go deeper](../go-deeper/) · [back to readme](../README.md)*
+## The $100/Hour Gas Town Session
+
+Tim Seabrook, DoltHub. One hour. One task.
+
+**What happened:** Gave Gas Town (Steve Yegge's multi-agent orchestrator) a complex feature request against the Dolt database. The "mayor" agent spawned multiple workers. Tasks got assigned, tests got run, PRs got made and merged.
+
+**The cost:** ~$100 in Claude tokens. Roughly 10× the cost of a normal Claude Code session per unit time.
+
+**The friction:** "Your job is to keep your tamagotchi alive." Agents get stuck. They go idle. The mayor loses track of workers. You're constantly checking in, redirecting, nudging. It's management, not prompting.
+
+**The throughput:** One practitioner went from 5 PRs in 3 hours to 36 PRs in 4 hours once they learned the rhythm. The bottleneck shifts from typing to thinking — you run out of things to ask it to do.
+
+**Yegge's evolution chart:** Stage 1 is zero AI. Stage 5 is CLI, single agent, YOLO. Stage 6 is multi-agent. Stage 8 is building your own orchestrator. Gas Town is for stages 7-8. Agent teams is your on-ramp to stage 6.
+
+**The lesson:** "Gas Town completely empties your queue of things you want to do. Your creativity and ability to track work in parallel will be challenged." The limit isn't the agents. It's your ability to decompose work fast enough to keep them fed.
+
+*Sources: dolthub.com/blog/2026-01-15-a-day-in-gas-town, steve-yegge.medium.com*
+
+---
+
+## The Blog QA Swarm
+
+Alex Op, developer. One prompt.
+
+**What happened:** Asked Claude to QA his blog running at localhost. The lead verified the site was live (curl returned 200), created a team called blog-qa, broke the work into 5 tasks, and spawned 5 agents — all using Sonnet to keep costs down.
+
+**The pattern:** When the API teammate finished type definitions, it messaged the UI teammate directly. No round-trip through the lead. The test teammate asked the API teammate to spin up a dev server. They self-coordinated.
+
+**The cost move:** Lead on Opus for strategic coordination. Teammates on Sonnet for focused implementation. This balances cost with capability — the lead needs strong reasoning for decomposition, teammates doing scoped work perform well on Sonnet at a fraction of the cost.
+
+**The lesson:** You can mix models within a team. Not every agent needs to be the most expensive model. Match capability to scope.
+
+*Source: alexop.dev/posts/from-tasks-to-swarms-agent-teams-in-claude-code*
+
+---
+
+## The Common Failures
+
+Across every practitioner report, the same failure modes repeat:
+
+**"The lead won't delegate."** It starts implementing instead of coordinating. Fix: use delegate mode (Shift+Tab) or explicitly tell it to coordinate only.
+
+**"Teammates lost context."** They don't inherit the lead's conversation. Fix: pack context into task descriptions, or tell the lead to embed code pointers into every task it assigns.
+
+**"Everything touched the same file."** Two agents editing auth.ts simultaneously. Fix: explicit file ownership in CLAUDE.md and spawn prompts.
+
+**"I couldn't tell what was happening."** Agent output scrolling in one terminal. Fix: tmux. See everyone's work simultaneously. Or at minimum, Shift+Down to cycle and Ctrl+T for the task list.
+
+**"Tokens burned, nothing shipped."** Went straight to execution without a plan. Fix: plan mode first. Every time. The plan costs almost nothing relative to the team.
+
+---
+
+*← [Go Deeper](../go-deeper/) · [Back to Readme](../README.md)*

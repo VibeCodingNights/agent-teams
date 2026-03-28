@@ -1,18 +1,18 @@
-# agent teams
+# Agent Teams
 
-think in teams, not prompts.
-
----
-
-your single agent has a ceiling. you've felt it. the context window fills with noise from earlier tasks. independent work runs one thing at a time. you hit the limit, type `/clear`, and start over.
-
-agent teams break through by giving each worker its own clean context window. one session leads. the others work in parallel, each focused on a single piece. unlike subagents — which can only report back to the parent — teammates talk to *each other*. they share findings, challenge assumptions, coordinate directly.
-
-it's the difference between sending people on separate errands and putting a team in a room.
+Think in teams, not prompts.
 
 ---
 
-## setup
+Your single agent has a ceiling. You've felt it. The context window fills with noise from earlier tasks. Independent work runs one thing at a time. You hit the limit, type `/clear`, and start over.
+
+Agent teams break through by giving each worker its own clean context window. One session leads. The others work in parallel, each focused on a single piece. Unlike subagents — which can only report back to the parent — teammates talk to *each other*. They share findings, challenge assumptions, coordinate directly.
+
+It's the difference between sending people on separate errands and putting a team in a room.
+
+---
+
+## Setup
 
 ```json
 // ~/.claude/settings.json
@@ -23,46 +23,46 @@ it's the difference between sending people on separate errands and putting a tea
 }
 ```
 
-one env var. restart claude code.
+One env var. Restart Claude Code.
 
-optional but recommended: install `tmux` so each teammate gets its own visible pane. without it, everything runs in one terminal — cycle through with Shift+Down.
+Optional but recommended: install `tmux` so each teammate gets its own visible pane. Without it, everything runs in one terminal — cycle through with Shift+Down.
 
-requires claude code v2.1.32+. check with `claude --version`.
+Requires Claude Code v2.1.32+. Check with `claude --version`.
 
 ---
 
-## the cost model
+## The Cost Model
 
-each teammate is a full claude code session with its own context window. tokens scale linearly.
+Each teammate is a full Claude Code session with its own context window. Tokens scale linearly.
 
 1 agent = 1×. 3 agents ≈ 3–5×.
 
-the best recipe: plan first in plan mode (~10k tokens, cheap). hand the plan to a team for execution (~100k tokens, focused). going in blind can burn 500k+ tokens in the wrong direction.
+The best recipe: plan first in plan mode (~10k tokens, cheap). Hand the plan to a team for execution (~100k tokens, focused). Going in blind can burn 500k+ tokens in the wrong direction.
 
-reserve teams for work that justifies the spend.
+Reserve teams for work that justifies the spend.
 
 ---
 
-## the repo
+## The Repo
 
-**[try-it/](try-it/)** — three prompts to copy-paste tonight. hands on keyboards.
+**[try-it/](try-it/)** — three prompts to copy-paste tonight. Hands on keyboards.
 
 **[go-deeper/](go-deeper/)** — the patterns that separate burning tokens from getting results.
 
-**[field-notes/](field-notes/)** — real projects, real costs, real failures. the stories you'll remember.
+**[field-notes/](field-notes/)** — real projects, real costs, real failures. The stories you'll remember.
 
 ---
 
-## when to use agent teams
+## When to Use Agent Teams
 
-is the task complex enough to need more than one session? if no — single session. fast and cheap.
+Is the task complex enough to need more than one session? If no — single session. Fast and cheap.
 
-can the subtasks run independently in parallel? if no — subagents. sequential focus.
+Can the subtasks run independently in parallel? If no — subagents. Sequential focus.
 
-do the workers need to coordinate directly with each other? if yes — agent teams. if no — subagents in parallel.
+Do the workers need to coordinate directly with each other? If yes — agent teams. If no — subagents in parallel.
 
-most work doesn't need a team. when it does, you'll know — you'll be the one typing `/clear` for the third time on the same task.
+Most work doesn't need a team. When it does, you'll know — you'll be the one typing `/clear` for the third time on the same task.
 
 ---
 
-*vibe coding nights · frontier makerspace sf*
+*Vibe Coding Nights · Frontier Makerspace SF*
